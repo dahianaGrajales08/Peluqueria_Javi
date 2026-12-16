@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0808">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peluquería">
+<meta name="description" content="Herramienta privada de agenda y clientes de la peluquería. Los datos se guardan solo en este navegador.">
+<title>Peluquería · Clientes y agenda</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icono-180.png">
+<link rel="preload" href="../fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/oswald-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/unifrakturcook-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/logica.js" defer></script>
+<script src="js/cripto.js" defer></script>
+<script src="js/almacen.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="saltar" href="#agenda">Saltar a la agenda</a>
+
+<!-- ============ Pantalla de bloqueo ============ -->
+<div id="bloqueo" class="ov" role="dialog" aria-modal="true" aria-labelledby="lkTit">
+  <div class="mb">
+    <p class="titulo" id="lkTit"><img src="../img/logo.svg" alt="" width="48" height="48"> Peluquería</p>
+    <noscript><p class="warn">Esta herramienta necesita JavaScript activado.</p></noscript>
+
+    <!-- Entrar / comprobar identidad -->
+    <form id="pnlEntrar" hidden>
+      <p id="entTxt"></p>
+      <div class="g">
+        <label for="entSec" id="entLbl">PIN o clave</label>
+        <input id="entSec" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="botones">
+        <button class="p" type="submit" id="entOk">Entrar</button>
+        <button type="button" id="entCancel" hidden>Cancelar</button>
+      </div>
+      <p><button type="button" class="s" id="entOlv">¿Lo has olvidado?</button></p>
+    </form>
+
+    <!-- Crear protección / nueva clave -->
+    <form id="pnlCrear" hidden>
+      <p id="creTxt"></p>
+      <fieldset id="creModo">
+        <legend>Cómo quieres proteger los datos</legend>
+        <label class="casilla"><input type="radio" name="modo" value="cifrado" checked> <span><b>Clave y datos cifrados (recomendado).</b> Si alguien copia el navegador, no puede leer los datos sin la clave.</span></label>
+        <label class="casilla"><input type="radio" name="modo" value="pin"> <span><b>Solo PIN de pantalla.</b> Evita miradas, pero los datos quedan sin cifrar en el ordenador.</span></label>
+      </fieldset>
+      <div class="g">
+        <label for="creSec" id="creLbl">Clave</label>
+        <input id="creSec" type="password" autocomplete="new-password" required aria-describedby="creAyuda">
+        <label for="creRep">Repítela</label>
+        <input id="creRep" type="password" autocomplete="new-password" required>
+        <p id="creAyuda" class="estado"></p>
+      </div>
+      <div class="botones">
+        <button class="p" type="submit" id="creOk">Guardar</button>
+        <button type="button" id="creCancel" hidden>Cancelar</button>
+      </div>
+    </form>
+
+    <!-- Mostrar el código de recuperación -->
+    <div id="pnlCodigo" hidden>
+      <p><b>Tu código de recuperación.</b> Apúntalo en papel y guárdalo fuera del ordenador (por ejemplo, con los papeles del negocio). Sirve para entrar si olvidas la clave o el PIN. Solo se muestra ahora.</p>
+      <output id="codTxt" class="codigo" aria-live="polite"></output>
+      <p class="warn">Si pierdes la clave <b>y</b> este código, los datos cifrados no se pueden recuperar. Nadie, tampoco quien hizo la aplicación, puede abrirlos.</p>
+      <label class="casilla"><input type="checkbox" id="codOk"> <span>Lo he apuntado y lo guardo en un sitio seguro.</span></label>
+      <div class="botones"><button class="p" type="button" id="codSeguir" disabled>Continuar</button></div>
+    </div>
+
+    <!-- Recuperar con el código -->
+    <form id="pnlRecuperar" hidden>
+      <p>Escribe tu código de recuperación (el que apuntaste en papel). Da igual si usas mayúsculas, minúsculas o guiones.</p>
+      <div class="g">
+        <label for="recSec">Código de recuperación</label>
+        <input id="recSec" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      </div>
+      <div class="botones">
+        <button class="p" type="submit" id="recOk">Comprobar</button>
+        <button type="button" id="recVolver">Volver</button>
+      </div>
+      <details>
+        <summary>No tengo el código</summary>
+        <p>La única salida es borrar los datos de este navegador y empezar de cero. Después podrás cargar una copia guardada (archivo .json de tu carpeta de Drive u OneDrive o de Descargas).</p>
+        <button type="button" class="peligro" id="recBorrar">Borrar los datos de este navegador</button>
+      </details>
+    </form>
+
+    <!-- PIN de la versión anterior -->
+    <form id="pnlAntiguo" hidden>
+      <p>La aplicación se ha actualizado y protege mejor tus datos. Escribe tu <b>PIN de siempre</b> para pasarlos al nuevo sistema. No se borra nada.</p>
+      <div class="g">
+        <label for="antSec">PIN actual</label>
+        <input id="antSec" type="password" inputmode="numeric" autocomplete="current-password" required>
+      </div>
+      <div class="botones"><button class="p" type="submit">Continuar</button></div>
+      <details>
+        <summary>No recuerdo el PIN</summary>
+        <p>Para no dejar los datos al alcance de cualquiera, la única salida es borrarlos de este navegador y después cargar tu copia (archivo .json).</p>
+        <button type="button" class="peligro" id="antBorrar">Borrar los datos de este navegador</button>
+      </details>
+    </form>
+
+    <p id="lkm" class="warn" role="alert" aria-live="assertive"></p>
+  </div>
+</div>
+
+<!-- ============ Aplicación ============ -->
+<div id="appRaiz" inert>
+<header class="app">
+  <div class="marca"><img src="../img/logo.svg" alt="" width="44" height="44"><h1>Mi peluquería</h1></div>
+  <label for="q" class="solo-lector">Buscar cliente</label>
+  <input id="q" type="search" placeholder="Buscar cliente por nombre o teléfono… (atajo: /)" autocomplete="off">
+  <button class="p" id="nuevo" type="button">+ Nuevo cliente</button>
+  <button class="p" id="cerrar" type="button">Cerrar día</button>
+  <button id="bloq" type="button">Bloquear</button>
+</header>
+<div id="ban" aria-live="polite"></div>
+<p id="aviso" class="banner" role="alert" hidden></p>
+<main>
+  <section class="panel" id="agenda" aria-labelledby="hAgenda" tabindex="-1">
+    <h2 id="hAgenda">Agenda</h2>
+    <div class="dia">
+      <button id="ant" type="button" aria-label="Día anterior">‹</button>
+      <label for="ag" class="solo-lector">Día de la agenda</label>
+      <input id="ag" type="date">
+      <button id="sig" type="button" aria-label="Día siguiente">›</button>
+      <button id="hoyb" type="button">Hoy</button>
+    </div>
+    <div class="wk" id="sem" role="group" aria-label="Semana"></div>
+    <h2 id="ht" aria-live="polite">Agenda del día</h2>
+    <div id="hoy"></div>
+  </section>
+  <section class="panel" aria-labelledby="th"><h2 id="th">Clientes</h2><div id="lista"></div></section>
+  <section class="panel" id="ficha" aria-label="Ficha del cliente"></section>
+</main>
+
+<details class="opciones">
+  <summary>Copias, seguridad, servicios y resumen mensual</summary>
+  <div class="contenido">
+    <h2>Copia automática</h2>
+    <p><button class="p" id="actauto" type="button">Activar copia automática</button> <span id="estado" role="status"></span></p>
+    <p class="vacio">Elige un archivo dentro de tu carpeta de Drive u OneDrive. Cada cambio se guarda ahí solo. Funciona en Chrome o Edge. <span id="avisoCopia"></span></p>
+    <p class="botones">
+      <button id="bkd" type="button">Descargar copia</button>
+      <label class="bd">Cargar copia <input id="bkf" type="file" accept=".json,application/json"></label>
+    </p>
+    <form id="impForm" hidden>
+      <p>Esta copia está cifrada. Escribe la clave con la que se hizo (o su código de recuperación).</p>
+      <div class="g"><label for="impSec">Clave o código de esa copia</label><input id="impSec" type="password" autocomplete="off" required></div>
+      <div class="botones"><button class="p" type="submit">Abrir copia</button> <button type="button" id="impCancel">Cancelar</button></div>
+    </form>
+
+    <div class="bloque">
+      <h2>Seguridad</h2>
+      <p id="segTxt"></p>
+      <p class="botones">
+        <button type="button" id="segCambiar">Cambiar PIN o clave</button>
+        <button type="button" id="segCodigo">Nuevo código de recuperación</button>
+        <button type="button" id="segCifrar" hidden>Activar cifrado (recomendado)</button>
+      </p>
+      <div class="g2 g">
+        <div>
+          <label for="autoB">Bloquear solo tras</label>
+          <select id="autoB">
+            <option value="0">Nunca</option>
+            <option value="5">5 minutos sin uso</option>
+            <option value="15">15 minutos sin uso</option>
+            <option value="30">30 minutos sin uso</option>
+            <option value="60">1 hora sin uso</option>
+            <option value="120">2 horas sin uso</option>
+          </select>
+        </div>
+        <div>
+          <label for="pref">Prefijo de país por defecto (WhatsApp)</label>
+          <input id="pref" inputmode="numeric" maxlength="4" pattern="[0-9]{1,4}">
+        </div>
+      </div>
+    </div>
+
+    <div class="bloque">
+      <h2><label for="svt">Servicios (uno por línea: nombre;precio;minutos)</label></h2>
+      <textarea id="svt" class="big"></textarea>
+      <p><button data-a="svSave" type="button">Guardar servicios</button> <span id="svm" class="vacio" role="status"></span></p>
+    </div>
+
+    <div class="bloque">
+      <h2>Resumen mensual</h2>
+      <p class="botones"><label for="mes" class="solo-lector">Mes</label><input id="mes" type="month" class="ancho-auto"> <button id="resv" type="button">Ver resumen</button> <button id="resx" type="button">Descargar Excel del mes</button></p>
+      <div id="resu" class="vacio" role="status"></div>
+    </div>
+
+    <div class="bloque">
+      <h2>Protección de datos</h2>
+      <p id="inaTxt" class="vacio"></p>
+      <ul id="inaLista" class="lista-compacta"></ul>
+      <p class="vacio">Para atender a un cliente que pide sus datos: abre su ficha y pulsa «Exportar sus datos». Para borrarlo: «Eliminar cliente». Recuerda que las copias antiguas también los contienen.</p>
+    </div>
+  </div>
+</details>
+<footer class="app">Los datos se guardan solo en este navegador y en las copias que tú hagas. Nunca se envían a ningún servidor.</footer>
+</div>
+
+<!-- ============ Ventana de cierre de día ============ -->
+<div id="mod" class="ov" hidden>
+  <div class="mb" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mr">
+    <h2 id="mt"></h2>
+    <p id="mr"></p>
+    <div class="mbtn">
+      <button class="p" id="mx" type="button">Descargar Excel</button>
+      <button class="p" id="mn" type="button">Descargar resumen (.txt)</button>
+      <button id="mc" type="button">Copia completa de clientes</button>
+    </div>
+    <p class="warn">El Excel y el .txt no van cifrados: guárdalos en una carpeta privada y bórralos cuando ya no los necesites.</p>
+    <p id="mm" class="vacio" role="status"></p>
+    <button id="mz" type="button">Cerrar ventana</button>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peluquería">
+<meta name="theme-color" content="#0a0808">
+<title>Peluquería · Clientes y agenda</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Oswald:wght@500&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="lock" class="ov" hidden>
+  <div class="mb">
+    <h3>💀 ✂ Peluquería</h3>
+    <p id="lkt" class="vacio"></p>
+    <div class="g"><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN"></div>
+    <button class="p" id="pinok">Entrar</button>
+    <p><button id="pinrst" class="s">¿Olvidaste el PIN?</button></p>
+    <div id="lkm" class="warn"></div>
+  </div>
+</div>
+
+<header>
+  <h1>💀 ✂ Mi peluquería</h1>
+  <input id="q" type="search" placeholder="Buscar cliente por nombre o teléfono… (atajo: /)" autocomplete="off">
+  <button class="p" id="nuevo">+ Nuevo cliente</button>
+  <button class="p" id="cerrar">🔒 Cerrar día</button>
+  <button id="bloq">Bloquear</button>
+</header>
+<div id="ban"></div>
+<main>
+  <section>
+    <h2>Agenda</h2>
+    <div class="dia"><button id="ant">‹</button><input id="ag" type="date"><button id="sig">›</button><button id="hoyb">Hoy</button></div>
+    <div class="wk" id="sem"></div>
+    <h2 id="ht">Agenda del día</h2>
+    <div id="hoy"></div>
+  </section>
+  <section><h2 id="th">Clientes</h2><div id="lista"></div></section>
+  <section id="ficha"></section>
+</main>
+
+<details>
+  <summary>Copias, servicios y resumen mensual</summary>
+  <div style="padding-top:12px">
+    <h2>Copia automática</h2>
+    <p><button class="p" id="actauto">Activar copia automática</button> <span id="estado"></span></p>
+    <p class="vacio">Elige un archivo dentro de tu carpeta de Drive u OneDrive. Cada cambio se guarda ahí solo. Funciona en Chrome o Edge.</p>
+    <p><button id="bkd">Descargar archivo</button> <label class="bd" style="display:inline-flex">Cargar archivo <input id="bkf" type="file" accept=".json,application/json" style="width:auto"></label></p>
+    <h2>Servicios (uno por línea: nombre;precio;minutos)</h2>
+    <textarea id="svt" class="big"></textarea>
+    <p><button data-a="svSave">Guardar servicios</button> <span id="svm" class="vacio"></span></p>
+    <h2>Resumen mensual</h2>
+    <p><input id="mes" type="month" style="width:auto"> <button id="resv">Ver resumen</button> <button id="resx">Descargar Excel del mes</button></p>
+    <div id="resu" class="vacio"></div>
+  </div>
+</details>
+
+<div id="mod" class="ov" hidden>
+  <div class="mb">
+    <h3 id="mt"></h3>
+    <p id="mr"></p>
+    <div class="mbtn">
+      <button class="p" id="mx">⬇ Descargar Excel</button>
+      <button class="p" id="mn">⬇ Descargar notas (.txt)</button>
+      <button id="mc">⬇ Copia completa de clientes</button>
+    </div>
+    <p id="mm" class="vacio"></p>
+    <button id="mz">Cerrar ventana</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

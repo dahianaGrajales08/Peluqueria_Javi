@@ -1,0 +1,10 @@
+// Configuración para publicar en Cloudflare Workers (recursos estáticos).
+// Solo se publica la carpeta "sitio". No hay código de servidor.
+{
+  "name": "peluqueria",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./sitio",
+    "not_found_handling": "404-page"
+  }
+}

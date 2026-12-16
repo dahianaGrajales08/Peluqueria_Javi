@@ -1,0 +1,20 @@
+{
+  "name": "peluqueria",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Web pública y aplicación privada de agenda de la peluquería. Sin dependencias en producción.",
+  "scripts": {
+    "test": "node --test \"pruebas/**/*.test.js\"",
+    "prueba:navegador": "node pruebas/e2e.navegador.js",
+    "lint": "eslint .",
+    "servir": "node herramientas/servidor.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

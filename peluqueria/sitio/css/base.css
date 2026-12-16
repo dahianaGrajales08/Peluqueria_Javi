@@ -1,0 +1,132 @@
+/*
+ * base.css — Fuentes locales, colores y estilos comunes a la web pública
+ * y a la aplicación. Las fuentes se sirven desde /fonts (sin Google Fonts:
+ * así no se envía la IP de cada visitante a terceros).
+ * Licencia de las fuentes: SIL Open Font License 1.1 (ver /fonts/LICENCIA-*.txt).
+ */
+@font-face {
+  font-family: "UnifrakturCook";
+  src: url("../fonts/unifrakturcook-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Oswald";
+  src: url("../fonts/oswald-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("../fonts/barlow-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("../fonts/barlow-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("../fonts/barlow-latin-600-normal.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0f0c0d;
+  --bg2: #2a0d14;
+  --card: #191415;
+  --tx: #eadfcb;
+  --mut: #b5a493;      /* antes #9c8b7a: subido para contraste AA */
+  --ac: #b3263c;
+  --acx: #f4e8d0;
+  --bd: #3a2c2e;
+  --br: #c9a24d;
+  --ok: #6fb98a;
+  --wr: #e0aa3e;
+  --rojo-claro: #ef6b80;
+  --foco: #f2c86b;
+  --sh: 0 6px 22px rgba(0, 0, 0, 0.55);
+  --gotica: "UnifrakturCook", "Old English Text MT", Georgia, serif;
+  --titulo: "Oswald", "Barlow", "Arial Narrow", sans-serif;
+  --texto: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(900px 420px at 85% -10%, var(--bg2), transparent) no-repeat, var(--bg);
+  color: var(--tx);
+  font: 15px/1.5 var(--texto);
+}
+
+a {
+  color: var(--br);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--foco);
+}
+
+/* Foco siempre visible para quien usa teclado (WCAG 2.4.7 / 2.4.11). */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.saltar {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 100;
+  background: var(--br);
+  color: #1a1210;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.saltar:focus {
+  top: 8px;
+}
+
+.solo-lector {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.franja {
+  height: 7px;
+  background: repeating-linear-gradient(-45deg, var(--ac) 0 10px, var(--tx) 10px 20px, #0a0808 20px 30px);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

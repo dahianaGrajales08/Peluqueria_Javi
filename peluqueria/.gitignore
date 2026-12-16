@@ -1,0 +1,16 @@
+# ¡NUNCA subas datos de clientes al repositorio!
+*.json
+!package.json
+!package-lock.json
+*.csv
+*.txt
+!sitio/robots.txt
+!sitio/fonts/LICENCIA-*.txt
+*.xlsx
+peluqueria-*
+datos-*
+copias/
+node_modules/
+.DS_Store
+Thumbs.db
+.env
